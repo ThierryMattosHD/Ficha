@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ficha RPG Completa</title>
+<style>
+body { font-family: Arial, sans-serif; padding: 10px; background-color: #f4f4f4; }
+h1, h2 { text-align: center; }
+.container { max-width: 700px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.2); }
+input[type=number] { width: 50px; }
+select { width: 100%; padding: 5px; margin-bottom: 10px; }
+.status { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.total { font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Ficha RPG</h1>
+
+<label>Classe:</label>
+<select id="classe" onchange="atualizarSubclasses(); aplicarModificadores();">
+<option value="">Selecione</option>
+<option value="Assassino">Assassino</option>
+<option value="Tanque">Tanque</option>
+<option value="Guerreiro">Guerreiro</option>
+<option value="Mágico">Mágico</option>
+<option value="Atirador">Atirador</option>
+<option value="Bárbaro">Bárbaro</option>
+<option value="Bardo">Bardo</option>
+</select>
+
+<label>Subclasse:</label>
+<select id="subclasse" onchange="aplicarModificadores();">
+<option value="">Selecione</option>
+</select>
+
+<label>Espécie:</label>
+<select id="especie" onchange="aplicarModificadores();">
+<option value="">Selecione</option>
+<option value="Humano">Humano</option>
+<option value="Paranormal">Paranormal</option>
+<option value="Vampiro">Vampiro</option>
+<option value="Homem Pillar">Homem Pillar</option>
+<option value="Formiga">Formiga</option>
+<option value="Oni">Oni</option>
+<option value="Fantasma">Fantasma</option>
+<option value="Alien">Alien</option>
+<option value="Animal">Animal</option>
+<option value="Semideus">Semideus</option>
+<option value="Valquíria">Valquíria</option>
+</select>
+
+<div id="energiaFraqueza" style="margin-bottom:10px;"></div>
+
+<h2>Status</h2>
+<div id="status">
+<div class="status">Força: <input type="number" id="forca" value="0" oninput="aplicarModificadores()"> <span class="total" id="forcaTotal">0</span></div>
+<div class="status">Resistência: <input type="number" id="resistencia" value="0" oninput="aplicarModificadores()"> <span class="total" id="resistenciaTotal">0</span></div>
+<div class="status">Velocidade: <input type="number" id="velocidade" value="0" oninput="aplicarModificadores()"> <span class="total" id="velocidadeTotal">0</span></div>
+<div class="status">Precisão: <input type="number" id="precisao" value="0" oninput="aplicarModificadores()"> <span class="total" id="precisaoTotal">0</span></div>
+<div class="status">Percepção: <input type="number" id="percepcao" value="0" oninput="aplicarModificadores()"> <span class="total" id="percepcaoTotal">0</span></div>
+<div class="status">Carisma: <input type="number" id="carisma" value="0" oninput="aplicarModificadores()"> <span class="total" id="carismaTotal">0</span></div>
+<div class="status">Furtividade: <input type="number" id="furtividade" value="0" oninput="aplicarModificadores()"> <span class="total" id="furtividadeTotal">0</span></div>
+<div class="status">Artes: <input type="number" id="artes" value="0" oninput="aplicarModificadores()"> <span class="total" id="artesTotal">0</span></div>
+<div class="status">Marcial: <input type="number" id="marcial" value="0" oninput="aplicarModificadores()"> <span class="total" id="marcialTotal">0</span></div>
+<div class="status">Mente: <input type="number" id="mente" value="0" oninput="aplicarModificadores()"> <span class="total" id="menteTotal">0</span></div>
+<div class="status">Atk Especial: <input type="number" id="atkEspecial" value="0" oninput="aplicarModificadores()"> <span class="total" id="atkEspecialTotal">0</span></div>
+<div class="status">Defesa Especial: <input type="number" id="defEspecial" value="0" oninput="aplicarModificadores()"> <span class="total" id="defEspecialTotal">0</span></div>
+<div class="status">Proeficiência: <input type="number" id="proeficiencia" value="0" oninput="aplicarModificadores()"> <span class="total" id="proeficienciaTotal">0</span></div>
+<div class="status">Vida: <span id="vidaTotal">0</span></div>
+<div class="status">Energia: <span id="energiaTotal">0</span></div>
+</div>
+</div>
+
+<script>
+const classes = {
+'Assassino': {forca:0,resistencia:-5,velocidade:0,precisao:0,percepcao:0,carisma:0,furtividade:1,artes:0,marcial:0,mente:0,atkEspecial:0,defEspecial:-5,subclasses:['Ninja','Ladrão']},
+'Tanque': {forca:2,resistencia:0,velocidade:-2,precisao:0,percepcao:0,carisma:0,furtividade:0,artes:0,marcial:0,mente:0,atkEspecial:0,defEspecial:5,subclasses:['Gigante','Carapaça']},
+'Guerreiro': {forca:5,resistencia:0,velocidade:-2,precisao:0,percepcao:0,carisma:0,furtividade:-2,artes:0,marcial:0,mente:0,atkEspecial:0,defEspecial:0,subclasses:['Samurai','Cavaleiro','Paladino','Marcial']},
+'Mágico': {forca:-5,resistencia:0,velocidade:0,precisao:0,percepcao:0,carisma:0,furtividade:0,artes:0,marcial:0,mente:0,atkEspecial:2,defEspecial:-5,subclasses:['Feiticeiro','Monge','Bruxo','Mago','Curandeiro']},
+'Atirador': {forca:0,resistencia:0,velocidade:2,precisao:2,percepcao:-5,carisma:0,furtividade:0,artes:0,marcial:0,mente:0,atkEspecial:0,defEspecial:-5,subclasses:['Xerife','Arqueiro','Mágico']},
+'Bárbaro': {forca:0,resistencia:0,velocidade:0,precisao:0,percepcao:-5,carisma:0,furtividade:-7,artes:0,marcial:0,mente:0,atkEspecial:0,defEspecial:5,subclasses:['Berserker','Viking','Besta']},
+'Bardo': {forca:-5,resistencia:0,velocidade:0,precisao:0,percepcao:0,carisma:0,furtividade:0,artes:2,marcial:0,mente:2,atkEspecial:0,defEspecial:0,subclasses:['Cantor','Musico','Maestro']}
+};
+
+const subclasses = {
+'Ninja': {furtividade:10,velocidade:-2},
+'Ladrão': {furtividade:5,atkEspecial:1},
+'Gigante': {percepcao:5,furtividade:-5},
+'Carapaça': {vida:5},
+'Samurai': {atkEspecial:1},
+'Cavaleiro': {},
+'Paladino': {},
+'Marcial': {},
+'Feiticeiro': {},
+'Monge': {},
+'Bruxo': {},
+'Mago': {},
+'Curandeiro': {},
+'Xerife': {},
+'Arqueiro': {},
+'Berserker': {},
+'Viking': {},
+'Besta': {},
+'Cantor': {},
+'Musico': {},
+'Maestro': {}
+};
+
+const especies = {
+'Humano': {energia:'Água', fraqueza:'Eletricidade'},
+'Paranormal': {energia:'Paranormal', fraqueza:'Energia Paranormal'},
+'Vampiro': {energia:'Sangue', fraqueza:'Sol'},
+'Homem Pillar': {energia:'Pedra', fraqueza:'Sol'},
+'Formiga': {energia:'Inseto', fraqueza:'Fogo'},
+'Oni': {energia:'Sangue', fraqueza:'Desconhecida'},
+'Fantasma': {energia:'Paranormal', fraqueza:'Desconhecida'},
+'Alien': {energia:'Sombra', fraqueza:'Água, Planta, Pedra'},
+'Animal': {energia:'Planta', fraqueza:'Fogo'},
+'Semideus': {energia:'Luz', fraqueza:'Sombra'},
+'Valquíria': {energia:'Luz', fraqueza:'Sombra'}
+};
+
+function atualizarSubclasses(){
+  const c = document.getElementById('classe').value;
+  const subSelect = document.getElementById('subclasse');
+  subSelect.innerHTML = '<option value="">Selecione</option>';
+  if(classes[c]){
+    classes[c].subclasses.forEach(sub => {
+      const opt = document.createElement('option');
+      opt.value = sub;
+      opt.text = sub;
+      subSelect.add(opt);
+    });
+  }
+}
+
+function aplicarModificadores(){
+  const c = document.getElementById('classe').value;
+  const s = document.getElementById('subclasse').value;
+  const e = document.getElementById('especie').value;
+
+  const baseStatus = ['forca','resistencia','velocidade','precisao','percepcao','carisma','furtividade','artes','marcial','mente','atkEspecial','defEspecial','proeficiencia'];
+
+  let statusTotais = {};
+
+  baseStatus.forEach(id => {
+    let val = parseInt(document.getElementById(id).value) || 0;
+    let mod = 0;
+    if(c && classes[c][id] !== undefined) mod += classes[c][id];
+    if(s && subclasses[s] && subclasses[s][id] !== undefined) mod += subclasses[s][id];
+    let total = val + mod;
+    document.getElementById(id+'Total').innerText = total;
+    statusTotais[id] = total;
+  });
+
+  // Vida e Energia
+  let vida = statusTotais['resistencia'] * 3;
+  if(s && subclasses[s] && subclasses[s].vida !== undefined) vida += subclasses[s].vida;
+  const energia = vida * 3;
+  document.getElementById('vidaTotal').innerText = vida;
+  document.getElementById('energiaTotal').innerText = energia;
+
+  // Energia natural e fraqueza
+  if(e && especies[e]){
+    document.getElementById('energiaFraqueza').innerText = `Energia Natural: ${especies[e].energia} | Fraqueza: ${especies[e].fraqueza}`;
+  } else {
+    document.getElementById('energiaFraqueza').innerText = '';
+  }
+}
+
+// Inicializa
+aplicarModificadores();
+</script>
+</body>
+</html>
